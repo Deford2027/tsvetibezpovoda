@@ -1,5 +1,8 @@
 // Сохранение админки в репозиторий GitHub: данные каталога лежат в src/data/*.json,
-// после коммита GitHub Actions пересобирает сайт (~1 минута). Ключ доступа хранится только в браузере владельца.
+// после коммита GitHub Actions пересобирает сайт (~1 минута).
+// Ключ доступа берётся из двух мест: вшитый при сборке (window.__TBP_GH, лежит внутри зашифрованной паролем
+// части кабинета – lock-admin.mjs, секрет GH_TOKEN) и свой ключ владельца в браузере (localStorage, он главнее).
+// Вшитый ключ нужен, чтобы вход по логину и паролю сразу давал сохранение на любом устройстве (владелец 01.12.2026).
 export const REPO = 'Deford2027/tsvetibezpovoda';
 export const BRANCH = 'main';
 export const PRODUCTS_PATH = 'src/data/products.json';
@@ -8,7 +11,8 @@ export const UPLOADS_DIR = 'data-src/uploads';
 // свой ключ на каждый кабинет: адрес deford2027.github.io общий, и хранилище браузера у кабинетов одно
 const KEY = 'tbp_admin_gh_token';
 
-export const getToken = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+const builtinToken = () => (typeof window !== 'undefined' ? String((window as any).__TBP_GH || '') : '');
+export const getToken = () => { try { return localStorage.getItem(KEY) || builtinToken(); } catch { return builtinToken(); } };
 export const setToken = (t: string) => { try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch {} };
 
 async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {

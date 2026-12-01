@@ -39,6 +39,8 @@ jobs:
           # второй вход – СВЕРХ админ Артёма; нет секретов – один вход владельца и предупреждение
           SVERH_LOGIN: ${{ secrets.SVERH_LOGIN }}
           SVERH_PASS: ${{ secrets.SVERH_PASS }}
+          # ключ GitHub вшивается в зашифрованный кабинет: вход по паролю сразу даёт сохранение товаров
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
       # отчёты – только на показной копии, на боевой сайт не попадают
       - run: cp -r otchety dist/
       - run: touch dist/.nojekyll

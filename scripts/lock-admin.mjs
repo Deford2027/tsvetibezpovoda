@@ -9,6 +9,7 @@
 // под случайным ключом, его копии – под каждым входом (admin-crypto.mjs makeRing); без СВЕРХ – один вход и предупреждение.
 // LOCK_DIST – другая папка сборки (для теста), по умолчанию dist.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { makeRing, sealRing, secrets } from './admin-crypto.mjs';
 import { openBox } from './admin-open.mjs';
@@ -53,6 +54,18 @@ const gate = (data) => `<body class="adm"><style>${GATE_CSS}</style>
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 
+// Ключ GitHub для сохранения из админки: секрет Actions GH_TOKEN или ~/.config/tsvetibezpovoda/gh-token (600).
+// Попадает только внутрь зашифрованной части страницы, поэтому вход по логину и паролю сразу даёт сохранение.
+// Нет ключа – кабинет открывается в режиме просмотра, и ключ можно подключить вручную в браузере.
+function ghToken() {
+  const f = path.join(os.homedir(), '.config', 'tsvetibezpovoda', 'gh-token');
+  const t = (process.env.GH_TOKEN || (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '')).trim();
+  if (!t) console.warn('ПРЕДУПРЕЖДЕНИЕ: нет ключа GitHub (GH_TOKEN или ~/.config/tsvetibezpovoda/gh-token) – админка откроется в режиме просмотра');
+  return t;
+}
+
+const GH = ghToken();
+const ghScript = GH ? `<script>window.__TBP_GH=${JSON.stringify(GH)}</script>` : '';
 const ring = makeRing(secrets());
 const pages = fs.existsSync(DIR) ? walk(DIR).filter((f) => f.endsWith('.html')) : [];
 if (!pages.length) throw new Error('в dist нет страниц админки – сначала сборка');
@@ -65,7 +78,7 @@ for (const file of pages) {
   // скрипты из <head> работают с разметкой страницы – переносим их в зашифрованную часть, в конец
   const headScripts = [];
   const head = html.slice(0, h).replace(/<script\b[\s\S]*?<\/script>/g, (m) => (headScripts.push(m), ''));
-  const inner = html.slice(html.indexOf('>', b0) + 1, b1) + headScripts.join('');
+  const inner = ghScript + html.slice(html.indexOf('>', b0) + 1, b1) + headScripts.join('');
   fs.writeFileSync(file, head + '</head>' + gate(sealRing(inner, ring)) + html.slice(b1 + '</body>'.length));
 }
-console.log(`Админка закрыта логином и паролем: ${pages.length} стр., входов: ${ring.keys.length}`);
+console.log(`Админка закрыта логином и паролем: ${pages.length} стр., входов: ${ring.keys.length}, ключ GitHub: ${GH ? 'вшит' : 'нет'}`);

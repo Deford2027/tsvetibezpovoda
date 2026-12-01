@@ -27,6 +27,8 @@ jobs:
           ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
           SVERH_LOGIN: ${{ secrets.SVERH_LOGIN }}
           SVERH_PASS: ${{ secrets.SVERH_PASS }}
+          # ключ GitHub вшивается в зашифрованный кабинет: вход по паролю сразу даёт сохранение товаров
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
       - run: |
           mkdir out && mv dist out/site && mkdir -p dist && cp out/site/redirects.json dist/
           node scripts/nginx-redirects.mjs > out/redirects.map
