@@ -1,25 +1,5 @@
 [
  {
-  "sort": 0,
-  "id": "1796182382893",
-  "path": "/catalog/test",
-  "title": "Тест",
-  "descr": "Это тестовый товар",
-  "text": "Это описание тестового товара",
-  "price": 10,
-  "priceOld": 100,
-  "mark": "Хит",
-  "stock": null,
-  "parts": [
-   "356352626642"
-  ],
-  "images": [
-   "/img/up/1796182382893-0"
-  ],
-  "sku": "TBP-0101",
-  "hidden": false
- },
- {
   "id": "556007564083",
   "path": "/catalog/mixed-bouquets/rannee-utro",
   "old": "/1september/tproduct/556007564083-rannee-utro",
