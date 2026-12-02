@@ -1,5 +1,23 @@
 [
  {
+  "sort": 0,
+  "id": "1796179377537",
+  "path": "/catalog/test",
+  "title": "Тест",
+  "descr": "",
+  "text": "",
+  "price": 1,
+  "priceOld": null,
+  "mark": "",
+  "stock": null,
+  "parts": [],
+  "images": [
+   "/img/up/1796179377537-0"
+  ],
+  "sku": "TBP-0101",
+  "hidden": false
+ },
+ {
   "id": "102997429263",
   "path": "/catalog/mixed-bouquets/orekhovyy-krem",
   "old": "/hit/tproduct/102997429263-orehovii-krem",
