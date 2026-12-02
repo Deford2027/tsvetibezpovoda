@@ -43,26 +43,6 @@
   ]
  },
  {
-  "id": "894829180603",
-  "path": "/catalog/mono-bouquets/rozovyy-kompliment",
-  "old": "/sale/tproduct/894829180603-rozovii-kompliment",
-  "title": "Розовый комплимент",
-  "descr": "",
-  "text": "",
-  "price": 2200,
-  "priceOld": null,
-  "mark": "",
-  "stock": null,
-  "parts": [
-   "679504980532",
-   "901181325322"
-  ],
-  "sort": 1000800,
-  "images": [
-   "/img/p/stor6537-3834_f19067fdf8de4b1a32db3b987f287115"
-  ]
- },
- {
   "sort": 0,
   "id": "1796185609065",
   "path": "/catalog/test",
@@ -81,6 +61,26 @@
   ],
   "sku": "TBP-0101",
   "hidden": false
+ },
+ {
+  "id": "894829180603",
+  "path": "/catalog/mono-bouquets/rozovyy-kompliment",
+  "old": "/sale/tproduct/894829180603-rozovii-kompliment",
+  "title": "Розовый комплимент",
+  "descr": "",
+  "text": "",
+  "price": 2200,
+  "priceOld": null,
+  "mark": "",
+  "stock": null,
+  "parts": [
+   "679504980532",
+   "901181325322"
+  ],
+  "sort": 1000800,
+  "images": [
+   "/img/p/stor6537-3834_f19067fdf8de4b1a32db3b987f287115"
+  ]
  },
  {
   "id": "507574232722",
