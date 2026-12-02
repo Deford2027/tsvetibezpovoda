@@ -63,6 +63,25 @@
   "hidden": false
  },
  {
+  "id": "507574232722",
+  "path": "/catalog/mono-bouquets/letniy-kompliment",
+  "old": "/mono/tproduct/507574232722-letnii-kompliment",
+  "title": "Летний комплимент",
+  "descr": "",
+  "text": "Букет альстромерий",
+  "price": 2000,
+  "priceOld": null,
+  "mark": "",
+  "stock": null,
+  "parts": [
+   "901181325322"
+  ],
+  "sort": 1001200,
+  "images": [
+   "/img/p/stor6461-3935_082c25a536500585d81e0fc5e6d39a5b"
+  ]
+ },
+ {
   "id": "894829180603",
   "path": "/catalog/mono-bouquets/rozovyy-kompliment",
   "old": "/sale/tproduct/894829180603-rozovii-kompliment",
@@ -80,25 +99,6 @@
   "sort": 1000800,
   "images": [
    "/img/p/stor6537-3834_f19067fdf8de4b1a32db3b987f287115"
-  ]
- },
- {
-  "id": "507574232722",
-  "path": "/catalog/mono-bouquets/letniy-kompliment",
-  "old": "/mono/tproduct/507574232722-letnii-kompliment",
-  "title": "Летний комплимент",
-  "descr": "",
-  "text": "Букет альстромерий",
-  "price": 2000,
-  "priceOld": null,
-  "mark": "",
-  "stock": null,
-  "parts": [
-   "901181325322"
-  ],
-  "sort": 1001200,
-  "images": [
-   "/img/p/stor6461-3935_082c25a536500585d81e0fc5e6d39a5b"
   ]
  },
  {
