@@ -59,12 +59,17 @@ details.pcat[open] .caret{transform:rotate(90deg)}
 .pa__side .pa__addpart{color:#7a1f2b;margin-top:6px;border-top:1px solid #eceeed;border-radius:0}
 .pa__bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;background:#fffaf0;border:1px solid #f0d9a8;border-radius:10px}
 .pt{background:#fff;border:1px solid #e2e5e3;border-radius:10px;overflow:hidden}
-.pt__head,.pt__row{display:grid;grid-template-columns:28px 56px minmax(0,1.6fr) minmax(0,1.3fr) 130px 70px 60px;gap:14px;align-items:center;padding:10px 16px}
+.pt__head,.pt__row{display:grid;grid-template-columns:28px 56px minmax(0,1.6fr) minmax(0,1.3fr) 130px 70px 60px 42px;gap:14px;align-items:center;padding:10px 16px}
 .pt__head{background:#f6f7f6;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#77817e}
 .pt__row{border-top:1px solid #f0f2f1;cursor:pointer}
 .pt__row:hover{background:#fafbfa}
 .pt__row.is-sel{background:#fbf6ec}
 .pt__row.is-off{opacity:.55}
+/* Порядок товаров: стрелки меняют товар местами с соседом по списку, порядок на сайте – порядок записей */
+.pt__move{display:flex;flex-direction:column;gap:2px}
+.pt__move button{width:26px;height:18px;padding:0;border:1px solid #d9dedc;border-radius:5px;background:#fff;color:#55605d;font-size:9px;line-height:1;cursor:pointer}
+.pt__move button:hover:not(:disabled){background:#f1f3f1;color:#1c201f}
+.pt__move button:disabled{opacity:.3;cursor:default}
 .pt__row .thumb{width:48px;height:56px}
 .pt__sku{display:block;font-size:12px;margin-top:2px}
 .pt__mark{font-style:normal;margin-left:8px;padding:1px 6px;border-radius:4px;background:#7a1f2b;color:#fff;font-size:11px}
@@ -79,7 +84,7 @@ details.pcat[open] .caret{transform:rotate(90deg)}
 .sw input:checked+span::after{transform:translateX(16px)}
 .sw input:focus-visible+span{outline:2px solid #e2e2dd;outline-offset:2px}
 @media(max-width:900px){.pa{grid-template-columns:1fr}.pa__side{position:static;display:flex;overflow-x:auto}.pa__side button{white-space:nowrap}.pa__cap{display:none}
- .pt__head,.pt__row{grid-template-columns:28px 48px minmax(0,1fr) 90px}.pt__head>:nth-child(n+5),.pt__row>:nth-child(n+5){display:none}.pt__head>:nth-child(4),.pt__row>:nth-child(4){display:none}}
+ .pt__head,.pt__row{grid-template-columns:28px 48px minmax(0,1fr) 42px}.pt__head>:nth-child(n+4):nth-child(-n+7),.pt__row>:nth-child(n+4):nth-child(-n+7){display:none}}
 /* Редактор товара / импорт – панель справа, как карточка товара в Тильде */
 .ed{position:fixed;inset:0;z-index:60}
 .ed__bg{position:absolute;inset:0;background:rgba(20,22,21,.45)}

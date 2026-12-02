@@ -50,7 +50,21 @@ function newPath(p: AdmProduct, taken: Product[]): string {
   return path;
 }
 
-type Status = { kind: 'idle' | 'saving' | 'building' | 'done' | 'error'; text: string; url?: string; sha?: string };
+/** Переставить товар на шаг вверх (-1) или вниз (1): меняется местами с ближайшим соседом, который
+ *  виден в текущем списке (внутри раздела или поиска – с соседом по этому же списку, а не по всему каталогу).
+ *  Порядок товаров на сайте – это порядок записей в products.json, отдельного поля сортировки нет. */
+function moveOne(list: Product[], id: string, dir: -1 | 1, within: Set<string>): Product[] {
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return list;
+  let j = i + dir;
+  while (j >= 0 && j < list.length && !within.has(list[j].id)) j += dir;
+  if (j < 0 || j >= list.length) return list;
+  const out = [...list];
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
+
+type Status = { kind: 'idle' | 'saving' | 'building' | 'done' | 'error'; text: string; sha?: string };
 
 export default function ProductsAdmin({ items, parts: initParts, base }: { items: Product[]; parts: Part[]; base: string }) {
   const [raw, setRaw] = useState<Product[]>(items);
@@ -85,10 +99,9 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
       try {
         const b = await buildOf(sha);
         if (b && b.status === 'completed') {
-          setStatus(b.conclusion === 'success' ? { kind: 'done', text: 'Сайт обновлён – изменения уже на сайте', url: b.url } : { kind: 'error', text: 'Сборка сайта упала – откройте журнал', url: b.url });
+          setStatus(b.conclusion === 'success' ? { kind: 'done', text: 'Сайт обновлён – изменения уже на сайте' } : { kind: 'error', text: 'Сайт не обновился – сохраните ещё раз, а если повторится, напишите разработчику' });
           return;
         }
-        if (b) setStatus((s) => ({ ...s, url: b.url }));
       } catch {}
       setTimeout(tick, 6000);
     };
@@ -115,9 +128,10 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
   /** Сохранить изменение одним коммитом. Изменение – правило над списком товаров (и разделов), а не готовый список:
    *  перед записью данные читаются из репозитория заново, и правило накладывается на них. Так сохранение не откатывает
    *  чужие или более ранние правки (вторая вкладка, незавершённая подгрузка). */
-  const persist = async (mut: (list: Product[]) => Product[], message: string, extra: FileChange[] = [], mutParts?: (pt: Part[]) => Part[]) => {
+  const persist = async (mut: (list: Product[]) => Product[], message: string, extra: FileChange[] = [], mutParts?: (pt: Part[]) => Part[], local = true) => {
     saves.current++;
-    setRaw((r) => mut(r)); if (mutParts) setParts((pt) => mutParts(pt));
+    if (local) setRaw((r) => mut(r));
+    if (mutParts) setParts((pt) => mutParts(pt));
     if (!connected) { setStatus({ kind: 'error', text: 'Изменение видно только у вас – подключите сохранение, чтобы оно попало на сайт' }); return; }
     setStatus({ kind: 'saving', text: 'Сохраняем…' });
     try {
@@ -134,6 +148,27 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
       setStatus({ kind: 'error', text: `Не сохранилось: ${humanError(e)}` });
     }
   };
+
+  // Перестановки: в списке видно сразу, а в репозиторий уходят одним коммитом через пару секунд после
+  // последнего клика – иначе каждая стрелка пересобирала бы сайт заново.
+  const moves = useRef<{ id: string; dir: -1 | 1; within: string[] }[]>([]);
+  const moveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const move = (id: string, dir: -1 | 1) => {
+    const within = shown.map((x) => x.id);
+    moves.current.push({ id, dir, within });
+    setRaw((r) => moveOne(r, id, dir, new Set(within)));
+    setStatus({ kind: 'idle', text: '' });
+    clearTimeout(moveTimer.current);
+    moveTimer.current = setTimeout(() => {
+      const q = moves.current;
+      moves.current = [];
+      if (!q.length) return;
+      const name = list.find((x) => x.id === q[0].id)?.title ?? '';
+      persist((l) => q.reduce((acc, m) => moveOne(acc, m.id, m.dir, new Set(m.within)), l),
+        q.length === 1 ? `порядок: «${name}»` : `порядок товаров: ${q.length} перестановок`, [], undefined, false);
+    }, 2000);
+  };
+  useEffect(() => () => clearTimeout(moveTimer.current), []);
 
   const save = async (p: AdmProduct, files: File[]) => {
     if (!p.title.trim()) return setStatus({ kind: 'error', text: 'Укажите название товара' });
@@ -202,8 +237,7 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
           <>
             <span class="sync__dot" />
             <span>Сохранение подключено – изменения попадают на сайт</span>
-            {status.kind !== 'idle' && <span class={`sync__st sync__st--${status.kind}`}>{status.text}{status.url && <> · <a href={status.url} target="_blank" rel="noopener">журнал сборки</a></>}</span>}
-            <button class="btn ghost" onClick={() => setShowConnect(true)}>Ключ</button>
+            {status.kind !== 'idle' && <span class={`sync__st sync__st--${status.kind}`}>{status.text}</span>}
           </>
         ) : (
           <>
@@ -267,9 +301,9 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
           <div class="pt">
             <div class="pt__head">
               <label><input type="checkbox" checked={allOn} onChange={() => setSel(allOn ? new Set() : new Set(shown.map((p) => p.id)))} aria-label="Выбрать все" /></label>
-              <span></span><span>Товар</span><span>Разделы</span><span>Цена</span><span>Остаток</span><span>На сайте</span>
+              <span></span><span>Товар</span><span>Разделы</span><span>Цена</span><span>Остаток</span><span>На сайте</span><span>Порядок</span>
             </div>
-            {shown.map((p) => (
+            {shown.map((p, i) => (
               <div class={`pt__row${sel.has(p.id) ? ' is-sel' : ''}${p.visible ? '' : ' is-off'}`} onClick={() => { setStatus((s) => (s.kind === 'error' ? { kind: 'idle', text: '' } : s)); setEdit(p); }}>
                 <label onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.has(p.id)} onChange={() => toggle(p.id)} aria-label={`Выбрать ${p.title}`} /></label>
                 {p.images[0] ? <img class="thumb" src={`${base}${p.images[0]}-480.webp`} alt="" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')} /> : <span class="thumb" />}
@@ -280,6 +314,12 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
                 <label class="sw" onClick={(e) => e.stopPropagation()} title={p.visible ? 'Скрыть с сайта' : 'Показать на сайте'}>
                   <input type="checkbox" checked={p.visible} onChange={() => setVisible([p.id], !p.visible)} /><span />
                 </label>
+                {sort === 'site' ? (
+                  <span class="pt__move" onClick={(e) => e.stopPropagation()}>
+                    <button type="button" title="Выше" aria-label={`Переместить «${p.title}» выше`} disabled={i === 0} onClick={() => move(p.id, -1)}>▲</button>
+                    <button type="button" title="Ниже" aria-label={`Переместить «${p.title}» ниже`} disabled={i === shown.length - 1} onClick={() => move(p.id, 1)}>▼</button>
+                  </span>
+                ) : <span class="pt__move pt__move--off" title="Порядок меняется в режиме «Как на сайте»" />}
               </div>
             ))}
             {shown.length === 0 && <p class="muted" style="padding:28px;text-align:center">Ничего не найдено</p>}
