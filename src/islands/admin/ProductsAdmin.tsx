@@ -64,6 +64,28 @@ function moveOne(list: Product[], id: string, dir: -1 | 1, within: Set<string>):
   return out;
 }
 
+/** Перетаскивание: вынуть товар и поставить на место другого (ниже цели – после неё, выше – перед). */
+function moveBefore(list: Product[], id: string, targetId: string): Product[] {
+  if (id === targetId) return list;
+  const from = list.findIndex((x) => x.id === id);
+  const to = list.findIndex((x) => x.id === targetId);
+  if (from < 0 || to < 0) return list;
+  const out = [...list];
+  const [item] = out.splice(from, 1);
+  const t = out.findIndex((x) => x.id === targetId);
+  out.splice(from < to ? t + 1 : t, 0, item);
+  return out;
+}
+
+/** Разложить свежий список по нашему порядку. Товары, которых мы не знаем (их добавили в другой вкладке),
+ *  остаются на своих местах – так сохранение порядка не роняет чужую правку. */
+function applyOrder(list: Product[], ids: string[]): Product[] {
+  const pos = new Map(ids.map((id, i) => [id, i]));
+  const known = list.filter((p) => pos.has(p.id)).sort((a, b) => pos.get(a.id)! - pos.get(b.id)!);
+  let k = 0;
+  return list.map((p) => (pos.has(p.id) ? known[k++] : p));
+}
+
 type Status = { kind: 'idle' | 'saving' | 'building' | 'done' | 'error'; text: string; sha?: string };
 
 export default function ProductsAdmin({ items, parts: initParts, base }: { items: Product[]; parts: Part[]; base: string }) {
@@ -82,6 +104,8 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
   // С ключом – берём свежие данные прямо из репозитория: собранный сайт отстаёт на время сборки.
   // Счётчик сохранений: подгрузка, начатая до сохранения, не должна затереть его результат (найдено живым тестом 18.10.2026).
   const saves = useRef(0);
+  const rawRef = useRef(raw);
+  rawRef.current = raw;
   const reload = async () => {
     const mark = saves.current;
     const [p, pt] = await Promise.all([readJson<Product[]>(PRODUCTS_PATH), readJson<Part[]>(PARTS_PATH)]);
@@ -128,9 +152,10 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
   /** Сохранить изменение одним коммитом. Изменение – правило над списком товаров (и разделов), а не готовый список:
    *  перед записью данные читаются из репозитория заново, и правило накладывается на них. Так сохранение не откатывает
    *  чужие или более ранние правки (вторая вкладка, незавершённая подгрузка). */
-  const persist = async (mut: (list: Product[]) => Product[], message: string, extra: FileChange[] = [], mutParts?: (pt: Part[]) => Part[], local = true) => {
+  const persist = async (mut: (list: Product[]) => Product[], message: string, extra: FileChange[] = [], mutParts?: (pt: Part[]) => Part[],
+                         opts: { local?: boolean; apply?: () => boolean } = {}) => {
     saves.current++;
-    if (local) setRaw((r) => mut(r));
+    if (opts.local !== false) setRaw((r) => mut(r));
     if (mutParts) setParts((pt) => mutParts(pt));
     if (!connected) { setStatus({ kind: 'error', text: 'Изменение видно только у вас – подключите сохранение, чтобы оно попало на сайт' }); return; }
     setStatus({ kind: 'saving', text: 'Сохраняем…' });
@@ -142,7 +167,8 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
       if (mutParts && freshPt) { nextParts = mutParts(freshPt); files.push({ path: PARTS_PATH, text: JSON.stringify(nextParts, null, 1) + '\n' }); }
       const sha = await commit(files, `Админка: ${message}`);
       saves.current++;
-      setRaw(nextRaw); if (nextParts) setParts(nextParts);
+      // Пока шло сохранение, порядок могли подвинуть ещё – тогда список не трогаем, его допишет следующее сохранение.
+      if (!opts.apply || opts.apply()) { setRaw(nextRaw); if (nextParts) setParts(nextParts); }
       setStatus({ kind: 'building', text: 'Сохранено. Сайт обновляется – обычно около минуты', sha });
     } catch (e: any) {
       setStatus({ kind: 'error', text: `Не сохранилось: ${humanError(e)}` });
@@ -151,24 +177,33 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
 
   // Перестановки: в списке видно сразу, а в репозиторий уходят одним коммитом через пару секунд после
   // последнего клика – иначе каждая стрелка пересобирала бы сайт заново.
-  const moves = useRef<{ id: string; dir: -1 | 1; within: string[] }[]>([]);
-  const moveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const move = (id: string, dir: -1 | 1) => {
-    const within = shown.map((x) => x.id);
-    moves.current.push({ id, dir, within });
-    setRaw((r) => moveOne(r, id, dir, new Set(within)));
-    setStatus({ kind: 'idle', text: '' });
-    clearTimeout(moveTimer.current);
-    moveTimer.current = setTimeout(() => {
-      const q = moves.current;
-      moves.current = [];
-      if (!q.length) return;
-      const name = list.find((x) => x.id === q[0].id)?.title ?? '';
-      persist((l) => q.reduce((acc, m) => moveOne(acc, m.id, m.dir, new Set(m.within)), l),
-        q.length === 1 ? `порядок: «${name}»` : `порядок товаров: ${q.length} перестановок`, [], undefined, false);
-    }, 2000);
+  // Порядок: стрелки и перетаскивание меняют список сразу и столько раз, сколько нужно. В репозиторий уходит
+  // один коммит через полторы секунды после последнего движения – и сохраняется весь порядок целиком, а не шаги.
+  // Счётчик orderN: если за время сохранения порядок подвинули ещё, ответ сервера список не трогает (иначе товар прыгал назад).
+  const orderN = useRef(0);
+  const orderTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const nudge = (next: (l: Product[]) => Product[]) => {
+    orderN.current++;
+    setRaw(next);
+    setStatus((st) => (st.kind === 'error' || st.kind === 'done' ? { kind: 'idle', text: '' } : st));
+    clearTimeout(orderTimer.current);
+    orderTimer.current = setTimeout(() => {
+      const mark = orderN.current;
+      const ids = rawRef.current.map((p) => p.id);
+      persist((fresh) => applyOrder(fresh, ids), 'порядок товаров', [], undefined, { local: false, apply: () => mark === orderN.current });
+    }, 1500);
   };
-  useEffect(() => () => clearTimeout(moveTimer.current), []);
+  const move = (id: string, dir: -1 | 1) => { const within = new Set(shown.map((x) => x.id)); nudge((l) => moveOne(l, id, dir, within)); };
+  useEffect(() => () => clearTimeout(orderTimer.current), []);
+
+  // Перетаскивание строк (мышью на компьютере; на телефоне остаются стрелки)
+  const [dragId, setDragId] = useState('');
+  const [overId, setOverId] = useState('');
+  const drop = (targetId: string) => {
+    const id = dragId;
+    setDragId(''); setOverId('');
+    if (id && id !== targetId) nudge((l) => moveBefore(l, id, targetId));
+  };
 
   const save = async (p: AdmProduct, files: File[]) => {
     if (!p.title.trim()) return setStatus({ kind: 'error', text: 'Укажите название товара' });
@@ -301,10 +336,18 @@ export default function ProductsAdmin({ items, parts: initParts, base }: { items
           <div class="pt">
             <div class="pt__head">
               <label><input type="checkbox" checked={allOn} onChange={() => setSel(allOn ? new Set() : new Set(shown.map((p) => p.id)))} aria-label="Выбрать все" /></label>
-              <span></span><span>Товар</span><span>Разделы</span><span>Цена</span><span>Остаток</span><span>На сайте</span><span>Порядок</span>
+              <span></span><span>Товар</span><span>Разделы</span><span>Цена</span><span>Остаток</span><span>На сайте</span><span title="Строку можно перетащить мышью">Порядок</span>
             </div>
             {shown.map((p, i) => (
-              <div class={`pt__row${sel.has(p.id) ? ' is-sel' : ''}${p.visible ? '' : ' is-off'}`} onClick={() => { setStatus((s) => (s.kind === 'error' ? { kind: 'idle', text: '' } : s)); setEdit(p); }}>
+              <div
+                class={`pt__row${sel.has(p.id) ? ' is-sel' : ''}${p.visible ? '' : ' is-off'}${dragId === p.id ? ' is-drag' : ''}${overId === p.id && dragId !== p.id ? ' is-over' : ''}`}
+                draggable={sort === 'site'}
+                onDragStart={(e) => { setDragId(p.id); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; }}
+                onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverId(p.id); } }}
+                onDragLeave={() => setOverId((v) => (v === p.id ? '' : v))}
+                onDrop={(e) => { e.preventDefault(); drop(p.id); }}
+                onDragEnd={() => { setDragId(''); setOverId(''); }}
+                onClick={() => { if (dragId) return; setStatus((s) => (s.kind === 'error' ? { kind: 'idle', text: '' } : s)); setEdit(p); }}>
                 <label onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.has(p.id)} onChange={() => toggle(p.id)} aria-label={`Выбрать ${p.title}`} /></label>
                 {p.images[0] ? <img class="thumb" src={`${base}${p.images[0]}-480.webp`} alt="" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')} /> : <span class="thumb" />}
                 <div><span class="pname">{p.title}</span><span class="muted pt__sku">{p.sku || 'без артикула'}{p.mark && <i class="pt__mark">{p.mark}</i>}{!p.visible && <i class="pt__off">скрыт</i>}</span></div>
