@@ -43,26 +43,6 @@
   ]
  },
  {
-  "sort": 0,
-  "id": "1796185609065",
-  "path": "/catalog/test",
-  "title": "Тест",
-  "descr": "Краткое описание товара",
-  "text": "Полное описание товара",
-  "price": 10,
-  "priceOld": 100,
-  "mark": "Хит",
-  "stock": null,
-  "parts": [
-   "356352626642"
-  ],
-  "images": [
-   "/img/up/1796185609065-0"
-  ],
-  "sku": "TBP-0101",
-  "hidden": true
- },
- {
   "id": "507574232722",
   "path": "/catalog/mono-bouquets/letniy-kompliment",
   "old": "/mono/tproduct/507574232722-letnii-kompliment",
