@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { autoDescr, autoTitle } from '../../lib/seo';
 
 // Редактор товара по образцу Тильды (Магазин → товар): вкладки «Основное», «Фото», «Разделы»,
 // «SEO». Перенос с Milovini 7c249a2.
@@ -29,6 +30,9 @@ export default function ProductEditor({ error, product, parts, base, onClose, on
   const set = (k: keyof AdmProduct) => (e: Event) => setP({ ...p, [k]: (e.target as HTMLInputElement).value });
   const num = (k: 'price' | 'priceOld') => (e: Event) => { const v = (e.target as HTMLInputElement).value.replace(/\D/g, ''); setP({ ...p, [k]: v ? Number(v) : null }); };
   const slug = p.path.split('/').pop() || '';
+  // Те же Title и Description, что подставит сайт при пустых полях (src/lib/seo.ts)
+  const autoT = autoTitle({ title: p.title.trim() || 'Товар', descr: p.descr, price: p.price });
+  const autoD = autoDescr({ title: p.title.trim() || 'Товар', descr: p.descr, price: p.price });
 
   return (
     <div class="ed" role="dialog" aria-modal="true" aria-label={isNew ? 'Новый товар' : `Товар «${p.title}»`}>
@@ -104,13 +108,15 @@ export default function ProductEditor({ error, product, parts, base, onClose, on
           {tab === 'SEO' && (
             <div class="fgrid">
               <label class="f f--wide"><span>Адрес страницы <em>создаётся из названия, менять не нужно</em></span><div class="url"><em>{p.path ? p.path.slice(0, p.path.lastIndexOf('/') + 1) : '/catalog/раздел/'}</em><input value={slug} placeholder="из названия" readOnly /></div></label>
-              <label class="f f--wide"><span>Title <em>{(p.seoTitle || '').length}/70</em></span><input value={p.seoTitle} onInput={set('seoTitle')} /></label>
-              <label class="f f--wide"><span>Description <em>{(p.seoDescr || '').length}/160</em></span><textarea rows={3} value={p.seoDescr} onInput={set('seoDescr')} /></label>
+              <p class="f--wide muted" style="margin:0;font-size:13px">Поля можно не заполнять: пустые – сайт сам составит Title и Description из названия, описания и цены. Ниже видно, что уйдёт в поиск.</p>
+              <label class="f f--wide"><span>Title <em>{(p.seoTitle || autoT).length}/70{p.seoTitle ? '' : ' · заполняется само'}</em></span><input value={p.seoTitle} placeholder={autoT} onInput={set('seoTitle')} /></label>
+              <label class="f f--wide"><span>Description <em>{(p.seoDescr || autoD).length}/160{p.seoDescr ? '' : ' · заполняется само'}</em></span><textarea rows={3} value={p.seoDescr} placeholder={autoD} onInput={set('seoDescr')} /></label>
               <div class="snip f--wide">
                 <span class="snip__url">tsvetibezpovoda.ru › catalog › {slug}</span>
-                <span class="snip__t">{p.seoTitle || p.title}</span>
-                <span class="snip__d">{p.seoDescr || 'Описание для поиска появится здесь.'}</span>
+                <span class="snip__t">{p.seoTitle || autoT}</span>
+                <span class="snip__d">{p.seoDescr || autoD}</span>
               </div>
+              {(p.seoTitle || p.seoDescr) && <button type="button" class="btn ghost f--wide" onClick={() => setP({ ...p, seoTitle: '', seoDescr: '' })}>Вернуть автоматические Title и Description</button>}
             </div>
           )}
         </div>

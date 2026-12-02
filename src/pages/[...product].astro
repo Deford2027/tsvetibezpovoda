@@ -8,6 +8,7 @@ import ProductBuy from '../islands/ProductBuy';
 import Catalog from '../islands/Catalog';
 import { products, toCard, partById, occasionParts, addonParts, inPart, rub, type Product } from '../lib/catalog';
 import { CATALOGS, SITE } from '../lib/site';
+import { autoDescr, autoTitle } from '../lib/seo';
 import { FREE_FROM } from '../lib/delivery';
 import { u } from '../lib/url';
 
@@ -26,10 +27,9 @@ const addons = isAddon ? [] : products
   .filter((x) => x.price && x.images.length && addonParts.some((id) => inPart(x, id)))
   .slice(0, 12).map(toCard);
 const partNames = p.parts.filter((id) => !occasionParts.has(id)).map((id) => partById.get(id)?.title).filter(Boolean);
-// Поиск показывает около 65 знаков: имя магазина – только если помещается.
-const short = `${p.title} – купить в Курске за ${rub(p.price!)}`;
-const title = p.seoTitle || (`${short} | ${SITE.name}`.length <= 65 ? `${short} | ${SITE.name}` : short);
-const desc = p.seoDescr || `${p.title}${p.descr ? ': ' + p.descr.toLowerCase() : ''}. ${rub(p.price!)}. Доставка по Курску за 60 минут, открытка и средство по уходу в подарок.`;
+// Шаблон тот же, что показывает админка (src/lib/seo.ts): поля в карточке пустые – берётся он.
+const title = p.seoTitle || autoTitle(p);
+const desc = p.seoDescr || autoDescr(p);
 const ld = {
   '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.descr || p.title,
   image: p.images.map((i) => new URL(u(i + '-1000.webp'), Astro.site).href), sku: p.id,
