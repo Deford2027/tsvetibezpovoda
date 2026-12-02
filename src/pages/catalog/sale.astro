@@ -9,6 +9,7 @@ import ContactCard from '../../components/ContactCard.astro';
 import Catalog from '../../islands/Catalog';
 import { catalogCards, PART, photo } from '../../lib/catalog';
 import { SITE } from '../../lib/site';
+import covers from '../../data/covers.json';
 const sale = catalogCards(PART.sale);
 const min = Math.min(...sale.map((x) => x.price));
 ---
@@ -17,7 +18,7 @@ const min = Math.min(...sale.map((x) => x.price));
     crumbs={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog' }, { label: 'Акции' }]}
     title="Акции «Цветы без повода»"
     text="Специальные предложения на букеты и композиции с доставкой по Курску"
-    image={sale[0]?.img ?? photo(0)}
+    image={(covers as Record<string, string>)['sale'] ?? photo(0)}
     buttons={[{ label: 'Смотреть акции', href: '/catalog/sale#list' }, { label: 'Помогите выбрать', href: '/#Quiz' }]}
     small
   />

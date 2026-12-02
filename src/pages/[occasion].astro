@@ -8,6 +8,7 @@ import FinalCta from '../components/FinalCta.astro';
 import ContactCard from '../components/ContactCard.astro';
 import Catalog from '../islands/Catalog';
 import { OCCASIONS, SITE } from '../lib/site';
+import covers from '../data/covers.json';
 import { catalogCards, PART, photo } from '../lib/catalog';
 import { u } from '../lib/url';
 
@@ -28,7 +29,7 @@ const desc = own.length
     crumbs={[{ label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog' }, { label: o.title }]}
     title={o.h1}
     text={o.text}
-    image={cards[0]?.img ?? photo(0)}
+    image={(covers as Record<string, string>)[o.slug] ?? photo(0)}
     buttons={[{ label: own.length ? 'Смотреть букеты' : 'Помогите выбрать', ...(own.length ? { href: `/${o.slug}#list` } : { lead: true }) }, own.length ? { label: 'Помогите выбрать', lead: true } : { label: 'Смотреть букеты', href: `/${o.slug}#list` }]}
   />
   <section class="section container" id="list">

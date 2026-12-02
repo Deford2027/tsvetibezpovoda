@@ -7,8 +7,8 @@ import FinalCta from '../../components/FinalCta.astro';
 import ContactCard from '../../components/ContactCard.astro';
 import Catalog from '../../islands/Catalog';
 import { CATALOGS, SITE } from '../../lib/site';
-import { products } from '../../lib/catalog';
 import { catalogCards, chip, partById, photo } from '../../lib/catalog';
+import covers from '../../data/covers.json';
 
 // «Акции» – своя страница catalog/sale.astro.
 export function getStaticPaths() {
@@ -21,8 +21,9 @@ const part = partById.get(c.part);
 const chips = part && part.children.length ? part.children.map((x) => chip(x.id, undefined, false)) : undefined;
 const min = Math.min(...cards.map((x) => x.price));
 const desc = `${c.h1}: ${cards.length} вариантов от ${min.toLocaleString('ru-RU')} ₽. Доставка по Курску за 60 минут, открытка и средство по уходу в подарок.`;
-// Фото первого экрана – первый товар раздела.
-const image = products.find((p) => p.parts.includes(c.part) && p.images.length)?.images[0] ?? photo(0);
+// Фото первого экрана – своё, постоянное: отдельный файл public/img/cover/<раздел>, он же в src/data/covers.json.
+// От товаров не зависит (решение владельца 02.12.2026): новый товар больше не становится обложкой раздела.
+const image = (covers as Record<string, string>)[c.slug] ?? photo(0);
 ---
 <Base title={`${c.h1} – ${SITE.name}`} description={desc}>
   <PageHero
