@@ -21,26 +21,6 @@
   ]
  },
  {
-  "sort": 0,
-  "id": "1796185609065",
-  "path": "/catalog/test",
-  "title": "Тест",
-  "descr": "Краткое описание товара",
-  "text": "Полное описание товара",
-  "price": 10,
-  "priceOld": 100,
-  "mark": "Хит",
-  "stock": null,
-  "parts": [
-   "356352626642"
-  ],
-  "images": [
-   "/img/up/1796185609065-0"
-  ],
-  "sku": "TBP-0101",
-  "hidden": false
- },
- {
   "id": "102997429263",
   "path": "/catalog/mixed-bouquets/orekhovyy-krem",
   "old": "/hit/tproduct/102997429263-orehovii-krem",
@@ -81,6 +61,26 @@
   "images": [
    "/img/p/stor6537-3834_f19067fdf8de4b1a32db3b987f287115"
   ]
+ },
+ {
+  "sort": 0,
+  "id": "1796185609065",
+  "path": "/catalog/test",
+  "title": "Тест",
+  "descr": "Краткое описание товара",
+  "text": "Полное описание товара",
+  "price": 10,
+  "priceOld": 100,
+  "mark": "Хит",
+  "stock": null,
+  "parts": [
+   "356352626642"
+  ],
+  "images": [
+   "/img/up/1796185609065-0"
+  ],
+  "sku": "TBP-0101",
+  "hidden": false
  },
  {
   "id": "507574232722",
