@@ -699,8 +699,8 @@
   "path": "/catalog/arrangements/korzina-dlya-lyubimoy",
   "old": "/hit/tproduct/419799642332-korzina-dlya-lyubimoi",
   "title": "Корзина для любимой",
-  "descr": "Сборная корзина с весенним цветояным составом",
-  "text": "",
+  "descr": "Сборная корзина с весенним цветочным составом",
+  "text": "Роза<br />Сантини <br />Диантус <br />Кустовая роза",
   "price": 7000,
   "priceOld": null,
   "mark": "SALE",
@@ -711,8 +711,10 @@
   ],
   "sort": 1006300,
   "images": [
-   "/img/p/stor3863-3265_73562056"
-  ]
+   "/img/up/419799642332-0"
+  ],
+  "sku": "",
+  "hidden": false
  },
  {
   "id": "801260596712",
