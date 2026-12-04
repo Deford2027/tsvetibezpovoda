@@ -334,8 +334,8 @@
   "old": "/hit/tproduct/881410450812-klassika",
   "title": "Классика",
   "descr": "",
-  "text": "",
-  "price": 4300,
+  "text": "Роза<br />Упаковка",
+  "price": 4500,
   "priceOld": null,
   "mark": "",
   "stock": null,
@@ -348,8 +348,10 @@
   ],
   "sort": 1003400,
   "images": [
-   "/img/p/stor6663-3565_6fe3ff2be71619084018eafd5899927e"
-  ]
+   "/img/up/881410450812-0"
+  ],
+  "sku": "",
+  "hidden": false
  },
  {
   "id": "394357568422",
