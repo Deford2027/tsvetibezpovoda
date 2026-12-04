@@ -556,7 +556,7 @@
   "path": "/catalog/mixed-bouquets/rozovyy-krem",
   "old": "/hit/tproduct/933905787483-rozovii-krem",
   "title": "Розовый крем",
-  "descr": "",
+  "descr": "Сборный букет, который отличается нежными цветами и стойким составом",
   "text": "",
   "price": 4300,
   "priceOld": 5000,
@@ -569,7 +569,7 @@
   ],
   "sort": 1004600,
   "images": [
-   "/img/p/stor3434-3734_d66306df12e53b3a2601670761cac1b9"
+   "/img/up/933905787483-0"
   ],
   "sku": "",
   "hidden": false
