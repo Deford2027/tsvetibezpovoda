@@ -468,8 +468,8 @@
   "path": "/catalog/mono-bouquets/romantika",
   "old": "/love/tproduct/891689731682-romantika",
   "title": "Романтика",
-  "descr": "",
-  "text": "",
+  "descr": "Нежные оттенки роз - и самый универсальный вариант букета готов! Подойдет и маме, и жене, и коллеге",
+  "text": "Роза<br />Упаковка",
   "price": 3500,
   "priceOld": null,
   "mark": "",
@@ -482,8 +482,10 @@
   ],
   "sort": 1004200,
   "images": [
-   "/img/p/stor6337-6434_daae39ace13918586ad5c59748c882af"
-  ]
+   "/img/up/891689731682-0"
+  ],
+  "sku": "",
+  "hidden": false
  },
  {
   "id": "188086999872",
