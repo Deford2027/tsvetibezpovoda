@@ -444,8 +444,8 @@
   "path": "/catalog/mono-bouquets/novella",
   "old": "/sale/tproduct/986183680592-novella",
   "title": "Новелла",
-  "descr": "",
-  "text": "",
+  "descr": "Букет из французских роз - лучший способ сберечь бюджет и с подарить объемный букет роз",
+  "text": "Роза<br />Упаковка",
   "price": 4000,
   "priceOld": null,
   "mark": "",
@@ -458,8 +458,10 @@
   ],
   "sort": 1004100,
   "images": [
-   "/img/p/stor6563-6263_1472291ec2bd61e0b24c4366db29c0e0"
-  ]
+   "/img/up/986183680592-0"
+  ],
+  "sku": "",
+  "hidden": false
  },
  {
   "id": "891689731682",
