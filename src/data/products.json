@@ -1,5 +1,26 @@
 [
  {
+  "sort": 0,
+  "id": "1796393889316",
+  "path": "/catalog/mono-bouquets/klubnichnyy-zefir",
+  "title": "Клубничный зефир",
+  "descr": "Букет из французских роз — это воплощение утончённой элегантности. Плотные, бархатистые бутоны с изысканным ароматом создают ощущение роскоши и романтики",
+  "text": "Французские розы <br />Упаковка",
+  "price": 5300,
+  "priceOld": 5500,
+  "mark": "",
+  "stock": null,
+  "parts": [
+   "901181325322",
+   "648946318343"
+  ],
+  "images": [
+   "/img/up/1796393889316-0"
+  ],
+  "sku": "TBP-0101",
+  "hidden": false
+ },
+ {
   "id": "556007564083",
   "path": "/catalog/mixed-bouquets/rannee-utro",
   "old": "/1september/tproduct/556007564083-rannee-utro",
